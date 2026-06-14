@@ -9,7 +9,7 @@ switch(action.type){
         todo._id!==action.payload.UpdateId
         )
     }
-    case "Edait":{
+    case "Edit":{
         
         return state.map(todo => 
         todo._id===action.payload._id ? action.payload : todo

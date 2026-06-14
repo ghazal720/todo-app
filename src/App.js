@@ -1,5 +1,4 @@
-import logo from './logo.svg';
-import TasksContainer from './TasksContainer';
+ import React, { useState, useContext } from 'react';
 import FilterTabs from './FilterTabs';
 import Card from '@mui/material/Card';
 import AddTask from './AddTask';
@@ -11,234 +10,113 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
-import {TodosContext} from './Context/TodosContext';
+import IconButton from '@mui/material/IconButton';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+import LightModeIcon from '@mui/icons-material/LightMode';
+import LanguageIcon from '@mui/icons-material/Language';
+import { TodosContext } from './Context/TodosContext';
 import './App.css';
-import { useState ,useEffect,useReducer} from 'react';
-import Reducer from './Reducer.js';
 
-function App() {
-  const [todos,dispatch]=useReducer(Reducer,[]);
-  const [todoName,setTodoName]=useState("");
-  const [todoDetails,setTodoDetails]=useState("");
-  const[openDeleteDialig,setopenDeleteDialig]=useState(false);
-  const [openEdaitDialog,setopenEdaitDialog]=useState(false);
-  const[EdaitTodo,setEdaitTodo]=useState(null);
-  const [filterTodos,setFilterTodos]=useState("all");
-useEffect(()=>{
-  async function fetchTodos(){
-  try{
-    const response=await fetch("http://localhost:5000/todos");
-      if(!response.ok){ 
-        throw new Error("Faild to fetch todo");
-      }
-      const data=await response.json();
-      dispatch({
-        type:"SET_TODOS",
-        payload:data
-      })
-  }catch(error){
-      console.error("Error fetching todos",error)
-    }
-    
-  }
-fetchTodos();
-},[]);
-//----------الحذف----------
-  async function handleConfirmDelete(){
-        if(!EdaitTodo?._id){
-          
-      console.log("no _id found for delete");
-      return
-    }
-    try{
+export default function App() {
+  const {
+    filteredTodos,
+    openDeleteDialog,
+    openEditDialog,
+    editTodo, setEditTodo,
+    handleCloseDeleteDialog,
+    handleCloseEditDialog,
+    handleConfirmDelete,
+    handleConfirmEdit
+  } = useContext(TodosContext);
 
+  
+  const [darkMode, setDarkMode] = useState(false);
+  const [lang, setLang] = useState('ar');
 
-      const response=await fetch(`http://localhost:5000/todos/${EdaitTodo._id}`,{
-      method:"DELETE"
-    });
-    if(!response.ok){
-      const text =await response.text();
-      console.log("server says",text);
-    }
+  const isEn = lang === 'en';
+  
+  // نصوص الواجهة المترجمة
+  const titleText = isEn ? "🎯 My Todo List" : "🎯 قائمة مهامي";
+  const deleteTitle = isEn ? "Confirm Delete" : "تأكيد حذف المهمة";
+  const deleteText = isEn ? "Are you sure?" : "هل أنت متأكد أنك تريد حذف هذه المهمة؟";
+  const cancelText = isEn ? "Cancel" : "إلغاء";
+  const deleteBtnText = isEn ? "Delete" : "حذف";
+  const editTitle = isEn ? "Edit Task" : "تعديل المهمة";
+  const saveText = isEn ? "Save" : "حفظ التعديل";
 
-    dispatch({
-      type:"Deleted",
-      payload:{UpdateId:EdaitTodo._id}});
-    setopenDeleteDialig(false);
-  }catch(error){
-    console.error("Error deleting", error);
-  }
-}
-  function handleSelectForDelete(todo){
-    setEdaitTodo(todo);
-    setopenDeleteDialig(true);
-  }
-//----------الحذف----------
-
-//-----------التعديل------------
-  async function handleConfirmEdait(){
-
-    try{
-    const response=await fetch(`http://localhost:5000/todos/${EdaitTodo._id}`,{
-      method:"PUT",
-      headers:{
-        "Content-Type":"application/json"
-      },
-      body : JSON.stringify({
-        name:EdaitTodo.name,
-        Details:EdaitTodo.Details
-      })
-    });
-    if(!response.ok){
-      throw new Error("error");
-    }
-    const UpdatedTodo=await response.json();
-    dispatch({type:"Edait",
-      payload:UpdatedTodo
-    })
-        setEdaitTodo(null);
-        setopenEdaitDialog(false);
-      }catch(error){
-      console.error("Erroring Edaiting");
-}}
-
-    function handleSelectedForEdait(todo){
-      setEdaitTodo(todo);
-      setopenEdaitDialog(true);
-        }
-//-----------التعديل------------
-    function handleCloseDeleteDialog(){
-      setopenDeleteDialig(false);
-      }
-
-    function handleCloseEdaitDialog(){
-      setopenEdaitDialog(false);
-      }
-    
-    async function handleCompleted(todoId){
-
-      try{
-    const currentTodo = todos.find(todo => todo._id === todoId);
-    if(!currentTodo) return;
-      const response= await fetch(`http://localhost:5000/todos/${todoId}`,{
-        method:"PATCH"
-      ,
-        headers:{
-        "Content-Type":"application/json"
-      },
-      
-    body: JSON.stringify({ isCompleted: !currentTodo.isCompleted })
-    });
-      if(!response.ok){
-        throw new Error("Failed to Update status")
-      }
-      const UpdateTodo=await response.json();
-      dispatch({type:"ToggleCompleted" ,
-        payload:UpdateTodo
-      })
-      }catch(error){
-        console.error("Erroring toggling completed",error);
-      }
-    }
-    
-  const FilterdTodos=
-    todos.filter((todo) =>{
-      if(filterTodos==="all")
-        {return true}
-      else if(filterTodos==="completed")
-        {return todo.isCompleted}
-      else if(filterTodos==="incompleted")
-        {return !todo.isCompleted}
-        })
+  // الألوان الأساسية للثيم 
+  const appBg = darkMode ? "#0F172A" : "#F8FAFC";
+  const cardBg = darkMode ? "#1E293B" : "#FFFFFF";
+  const textColor = darkMode ? "#F8FAFC" : "#1E293B";
 
   return (
-    <div className="App" style={{height:"100vh",display:"flex",justifyContent:"center",alignItems:"center",flexDirection:"column"}}>
+    <div style={{ minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center", backgroundColor: appBg, padding: "20px" }}>
+      <Card dir={isEn ? "ltr" : "rtl"} style={{ width: "500px", padding: "30px", borderRadius: "20px", backgroundColor: cardBg, color: textColor, display: "flex", flexDirection: "column", gap: "20px" }}>
+        
+        {/* الهيدر وزر تغيير اللغة والمظهر */}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <h1 style={{ fontSize: "24px", margin: "0" }}>{titleText}</h1>
+          <div style={{ display: "flex", gap: "5px" }}>
+            <IconButton onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} style={{ color: textColor }}>
+              <LanguageIcon />
+              <span style={{ fontSize: "12px", marginLeft: "4px" }}>{isEn ? 'AR' : 'EN'}</span>
+            </IconButton>
+            <IconButton onClick={() => setDarkMode(!darkMode)} style={{ color: darkMode ? "#FBBF24" : "#64748B" }}>
+              {darkMode ? <LightModeIcon /> : <DarkModeIcon />}
+            </IconButton>
+          </div>
+        </div>
 
-      <Card style={{width:"500px" ,minHeight:"450px",overflowY:"auto"}}>
-      <TasksContainer/>
-      <TodosContext.Provider value={{todos, todoName, setTodoName, todoDetails, setTodoDetails}}>
-      <FilterTabs filterTodos ={filterTodos} setFilterTodos={setFilterTodos} />
-      <AddTask dispatch={dispatch}/>
-        {FilterdTodos.map((todo) =>(
-            <TaskItem todo={todo} 
-            
-            onDelete={()=>{
-              handleSelectForDelete(todo)
-            }}
-            onEdait={()=>{
-              handleSelectedForEdait(todo)
-            }}
-            onCompleted={()=>{
-              handleCompleted(todo._id)
-              
-            }
-            }
 
-            >
-            </TaskItem>
-        ))}
-                  <Dialog open={openDeleteDialig}
-                onClose={handleCloseDeleteDialog}
-                aria-labelledby="alert-dialog-title"
-                aria-describedby="alert-dialog-description">
-                <DialogTitle id="alert-dialog-title">
-                    {"تأكيد حذف الهمة"}
-                </DialogTitle>
-                <DialogContent>
-                    <DialogContentText id="alert-dialog-description">
-                        هل انت متأكد أنك تريد حذف هذه المهمة؟
-                        <br></br>
-                        لا يمكن التراجع عن هذا الاجراء بعد الحذف
-                    </DialogContentText>
-                </DialogContent>
-                <DialogActions>
-                    <Button onClick={handleCloseDeleteDialog}>الغاء</Button>
-                    <Button onClick={
-                        handleConfirmDelete} autoFocus>
-                        حذف
-                    </Button>
-                </DialogActions>
-            </Dialog>
+        <AddTask darkMode={darkMode} lang={lang} />
+        <FilterTabs darkMode={darkMode} lang={lang}/>
+        
+        {/* قائمة المهام */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "10px" }}>
+          {filteredTodos.map((todo) => (
+            <TaskItem key={todo._id} todo={todo} darkMode={darkMode} themeStyles={{}} />
+          ))}
+        </div>
 
-                <Dialog open={openEdaitDialog} onClose={handleCloseEdaitDialog}>
-                    <DialogTitle>تعديل المهمة</DialogTitle>
-                <DialogContent>
-                <form id="subscription-form">
-                <TextField
-                    value={EdaitTodo?.name}
-                    onChange={(event)=>{setEdaitTodo({...EdaitTodo,name:event.target.value})}}
-                    autoFocus
-                    required
-                    margin="dense"
-                    label="المهمة"
-                    type="text"
-                    fullWidth
-                    variant="standard"  />
-                <TextField
-                    value={EdaitTodo?.Details}
-                    onChange={(event)=>{setEdaitTodo({...EdaitTodo,Details:event.target.value})}}
-                    autoFocus
-                    required
-                    margin="dense"
-                    label="التفاصيل"
-                    type="text"
-                    fullWidth
-                    variant="standard"  />
-                </form>
-                </DialogContent>
-                <DialogActions>
-            <Button onClick={handleCloseEdaitDialog}>الغاء</Button>
-            <Button 
-            onClick={handleConfirmEdait}> 
-                حفظ
-            </Button>
-            </DialogActions>
-            </Dialog>
-      </TodosContext.Provider>
+        {/* ديالوج الحذف */}
+        <Dialog open={openDeleteDialog} onClose={handleCloseDeleteDialog}>
+          <DialogTitle>{deleteTitle}</DialogTitle>
+          <DialogContent>
+            <DialogContentText>{deleteText}</DialogContentText>
+              </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseDeleteDialog}>{cancelText}</Button>
+            <Button onClick={handleConfirmDelete} color="error" variant="contained">{deleteBtnText}</Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* ديالوج التعديل */}
+        <Dialog open={openEditDialog} onClose={handleCloseEditDialog}>
+          <DialogTitle>{editTitle}</DialogTitle>
+          <DialogContent style={{ display: "flex", flexDirection: "column", gap: "15px", pt: 2, width: "300px" }}>
+            <TextField
+              value={editTodo?.name || ""}
+              onChange={(e) => setEditTodo({ ...editTodo, name: e.target.value })}
+              fullWidth
+              variant="outlined"
+              style={{ marginTop: "10px" }}
+            />
+            <TextField
+              value={editTodo?.Details || ""}
+              onChange={(e) => setEditTodo({ ...editTodo, Details: e.target.value })}
+              fullWidth
+              variant="outlined"
+              multiline
+              rows={2}
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseEditDialog}>{cancelText}</Button>
+            <Button onClick={handleConfirmEdit} variant="contained">{saveText}</Button>
+          </DialogActions>
+        </Dialog>
+
       </Card>
-      
     </div>
   );
 }
-
-export default App;

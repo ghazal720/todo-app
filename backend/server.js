@@ -6,22 +6,10 @@ import Todo from "./models/Todo.js";
 
 dotenv.config();
 
+  
 const app = express();
 
-// ================= CORS ديناميكي =================
-// يسمح لأي origin من React أو أي بورت محلي
-app.use(cors({
-  origin: (origin, callback) => {
-    // السماح بالطلبات من localhost فقط (تغيير حسب الحاجة)
-    if (!origin || origin.startsWith("http://localhost")) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
-    }
-  },
-  methods: ["GET","POST","PUT","PATCH","DELETE"],
-  credentials: true
-}));
+app.use(cors());
 
 app.use(express.json());
 
@@ -33,6 +21,7 @@ mongoose.connect(process.env.MONGO_URL)
 // ================= Routes =================
 
 // GET جميع المهام
+//مش لازم نحط return
 app.get("/todos", async (req, res) => {
   try {
     const todos = await Todo.find();
@@ -70,7 +59,7 @@ app.delete("/todos/:id", async (req, res) => {
 // PUT تعديل مهمة
 app.put("/todos/:id", async (req, res) => {
   try {
-    const updated = await Todo.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updated = await Todo.findByIdAndUpdate(req.params.id, req.body, { returnDocument:"after"});
     if (!updated) return res.status(404).json({ message: "Todo not found" });
     res.status(200).json(updated);
   } catch (error) {
@@ -81,7 +70,7 @@ app.put("/todos/:id", async (req, res) => {
 // PATCH لتغيير حالة الانجاز
 app.patch("/todos/:id", async (req, res) => {
   try {
-    const updated = await Todo.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updated = await Todo.findByIdAndUpdate(req.params.id, req.body, {returnDocument:"after"});
     if (!updated) return res.status(404).json({ message: "Todo not found" });
     res.status(200).json(updated);
   } catch (error) {

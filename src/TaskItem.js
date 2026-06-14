@@ -1,116 +1,47 @@
+import React from 'react';
+import { useContext } from 'react';
+import { TodosContext } from './Context/TodosContext';
 import DeleteIcon from '@mui/icons-material/Delete';
-import Grid from '@mui/material/Grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DoneOutlineIcon from '@mui/icons-material/DoneOutline';
+import IconButton from '@mui/material/IconButton';
 
+export default function TaskItem({ todo, darkMode}) {
+    const { handleSelectForDelete, handleSelectForEdit, handleCompleted } = useContext(TodosContext);
 
-export default function TaskItem({todo , onDelete , onEdait , onCompleted}){
+    const itemBg = todo.isCompleted ? (darkMode ? "#1E293B" : "#F8FAFC") : (darkMode ? "#334155" : "#FFFFFF");
+    const textColor = todo.isCompleted ? "#94A3B8" : (darkMode ? "#F8FAFC" : "#1E293B");
+    const subColor = todo.isCompleted ? "#64748B" : (darkMode ? "#94A3B8" : "#64748B");
+    const textDecoration = todo.isCompleted ? "line-through" : "none";
 
-    return(
-        <>
-        <div 
-        style=
-        {{display:"flex",
-        justifyContent:"center",
-        marginTop:"30px",
-        }}>
+    return (
+        <div style={{ display: "flex", justifyContent: "center", width: "100%", marginBottom: "12px" }}>
+            <div style={{ background: itemBg, width: "100%", borderRadius: "14px", padding: "16px", display: "flex", justifyContent: "space-between", alignItems: "center", border: "1px solid #E2E8F0" }}>
+                
+                <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+                    <h1 style={{ margin: "0", fontSize: "16px", color: textColor, textDecoration: textDecoration, fontWeight: "600" }}>
+                        {todo.name}
+                    </h1>
+                    <h4 style={{ margin: "4px 0 0 0", fontSize: "13px", color: subColor, fontWeight: "normal" }}>
+                        {todo.Details}
+                    </h4>
+                </div>
+                
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <IconButton onClick={() => handleCompleted(todo._id)} style={{ color: todo.isCompleted ? "white" : "#16A34A", background: todo.isCompleted ? "#16A34A" : "#DCFCE7", width: "34px", height: "34px" }}>
+                        <DoneOutlineIcon style={{ fontSize: "16px" }} />
+                    </IconButton>
 
-        <div style={{
-        background:"#1E3A8A" ,
-        width:"450px",
-        height:"110px",
-        borderRadius:"5px",
-        padding:"15px",
-        }}>
-            <div style=
-            {{color:"white",
-            marginRight:"15px",
-            }}>
-            <div 
-            style=
-            {{
-            display:"flex",
-            flexDirection:"column",
-            textAlign:"right",
-            height:"100%",
-            justifyContent:"space-between",
-            }}>
-            <div>
-            <h1 style={{margin:"0"}}>{todo.name}</h1>
-            </div>
+                    <IconButton onClick={() => handleSelectForEdit(todo)} style={{ color: "#D97706", background: "#FEF3C7", width: "34px", height: "34px" }}>
+                        <EditIcon style={{ fontSize: "16px" }} />
+                    </IconButton>
 
-            <div 
-            style=
-            {{
-            display:"flex",
-            justifyContent:"space-around",
-            
-            
-            }}>
-            <h4 style=
-            {{margin:"0px" ,
-            width:"100%", 
-            textAlign:"right"
-            }}>{todo.Details}</h4>
-            </div>
-            
-            </div>
-            <div 
-            style={{
-            width:"210px",
-            display:"flex",
-            alignItems:"center",
-            justifyContent:"center", 
-            gap:"15px" ,
-            
-            }}>
-            
-        <Grid size={8} 
-            className="btn delete">
-            <DeleteIcon onClick={onDelete}
-            style={{
-            color:"#EF4444" ,
-            background:"#F0FDF4",
-            padding:"7px",
-            borderRadius:"50%",
-            border:"2px solid #EF4444"}}>
-            </DeleteIcon>
-        </Grid>
+                    <IconButton onClick={() => handleSelectForDelete(todo)} style={{ color: "#EF4444", background: "#FEE2E2", width: "34px", height: "34px" }}>
+                        <DeleteIcon style={{ fontSize: "16px" }} />
+                    </IconButton>
+                </div>
 
-            
-            <Grid size={8} >
-            <EditIcon 
-            onClick={onEdait}
-            style={{
-            color:"#EACC15" ,
-            background:"#F0FDF4",
-            padding:"7px",
-            borderRadius:"50%",
-            border:"2px solid #EACC15"
-            }}>
-            </EditIcon>
-            </Grid>
-
-            <Grid size={8} 
-            className="btn Completed" >
-            <DoneOutlineIcon 
-            onClick={onCompleted}
-            style=
-            {{
-            color:todo.isCompleted?"white" :"#16A34A",
-            background:todo.isCompleted? "#16A34A " :"#F0FDF4",
-            padding:"7px",
-            borderRadius:"50%",
-            border:"2px solid #16A34A"
-            }}>
-            </DoneOutlineIcon>
-            </Grid>
-
-            </div>
-            </div>
             </div>
         </div>
-
-        </>
-    )
+    );
 }
